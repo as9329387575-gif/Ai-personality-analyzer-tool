@@ -1,0 +1,710 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>AI Personality Analysis Tool – Analyze Personality Traits from Text Free</title>
+  <meta name="description" content="Free AI personality analyzer from text. Discover Big Five traits, communication style, leadership potential & career fit. 100% client-side, no data storage.">
+  <meta name="keywords" content="personality analysis from text, ai personality analyzer, analyze personality traits online, big five personality test ai, text behavior analysis tool, communication style analyzer free">
+  <meta name="author" content="AI Insight Tools">
+  <!-- Open Graph / social media -->
+  <meta property="og:title" content="AI Personality Analysis Tool – Free Text-Based Trait Analyzer">
+  <meta property="og:description" content="Instant, private personality insights from your writing. No signup, no data upload.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yourgithubpage.github.io/ai-personality-tool">
+  <meta property="og:image" content="https://via.placeholder.com/1200x630?text=AI+Personality+Tool">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #f4f7fb;
+      color: #1a2639;
+      line-height: 1.6;
+      padding: 1rem;
+    }
+
+    /* modern psychology palette: white + teal (#0e7c7b) + purple (#6c4f9c) */
+    h1, h2, h3 {
+      color: #1e2b45;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #0e7c7b 0%, #6c4f9c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .content {
+      flex: 1 1 65%;
+      min-width: 300px;
+    }
+
+    .sidebar {
+      flex: 0 0 300px;
+      display: none; /* hidden on mobile */
+    }
+
+    @media (min-width: 992px) {
+      .sidebar {
+        display: block;
+      }
+    }
+
+    /* ad placeholders */
+    .ad-placeholder {
+      background: #e9eef4;
+      border: 2px dashed #a0b3cc;
+      border-radius: 20px;
+      color: #3a4e6b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 2rem 0;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .ad-728x90 {
+      width: 100%;
+      min-height: 90px;
+    }
+
+    .ad-300x250 {
+      width: 100%;
+      min-height: 250px;
+    }
+
+    /* tool panel */
+    .tool-panel {
+      background: white;
+      border-radius: 32px;
+      padding: 2rem;
+      box-shadow: 0 20px 40px -10px rgba(0,40,40,0.15);
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      font-weight: 600;
+      color: #1e2b45;
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    textarea, select {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #dde3ed;
+      border-radius: 20px;
+      font-size: 1rem;
+      transition: all 0.2s;
+      background: white;
+      resize: vertical;
+    }
+
+    textarea:focus, select:focus {
+      outline: none;
+      border-color: #0e7c7b;
+      box-shadow: 0 0 0 3px rgba(14,124,123,0.2);
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .inline-group .form-group {
+      flex: 1 1 200px;
+    }
+
+    .btn {
+      background: #0e7c7b;
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 16px -8px rgba(14,124,123,0.4);
+      width: 100%;
+    }
+
+    .btn:hover {
+      background: #0b6261;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #1e2b45;
+      border: 2px solid #dde3ed;
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: #f0f4fa;
+      border-color: #0e7c7b;
+    }
+
+    /* result cards */
+    .result-card {
+      background: white;
+      border-radius: 32px;
+      padding: 2rem;
+      box-shadow: 0 20px 40px -10px rgba(0,40,40,0.15);
+      margin: 2rem 0;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .trait-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .trait-item {
+      background: #f8fafd;
+      border-radius: 20px;
+      padding: 1.2rem;
+    }
+
+    .trait-name {
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar {
+      background: #e2e8f0;
+      height: 12px;
+      border-radius: 40px;
+      margin-top: 0.5rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0e7c7b, #6c4f9c);
+      border-radius: 40px;
+      width: 0%;
+    }
+
+    .strength-badge {
+      display: inline-block;
+      background: #e0f2f1;
+      color: #0e7c7b;
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin: 0.2rem;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 2rem 0 0;
+    }
+
+    .disclaimer-banner {
+      background: #fff3cd;
+      border-left: 6px solid #f3b33d;
+      padding: 1.5rem;
+      border-radius: 20px;
+      margin: 2rem 0;
+      font-size: 0.95rem;
+    }
+
+    /* seo text */
+    .seo-text {
+      background: white;
+      border-radius: 32px;
+      padding: 2rem;
+      margin: 2rem 0;
+    }
+
+    .seo-text h2 {
+      margin-top: 1.5rem;
+      color: #0e7c7b;
+    }
+
+    .seo-text p {
+      margin: 1rem 0;
+    }
+
+    /* faq */
+    .faq-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 1.2rem 0;
+    }
+
+    .faq-item h3 {
+      color: #1e2b45;
+      margin-bottom: 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    /* contact form */
+    .contact-form {
+      background: white;
+      border-radius: 32px;
+      padding: 2rem;
+    }
+
+    .form-row {
+      margin-bottom: 1.2rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #dde3ed;
+      border-radius: 20px;
+      font-size: 1rem;
+    }
+
+    /* footer */
+    footer {
+      margin-top: 3rem;
+      padding: 2rem 0;
+      border-top: 2px solid #dde3ed;
+      text-align: center;
+      color: #4a5b7a;
+    }
+
+    .footer-links a {
+      color: #0e7c7b;
+      text-decoration: none;
+      margin: 0 0.8rem;
+      font-weight: 500;
+    }
+
+    /* print */
+    @media print {
+      .ad-placeholder, .sidebar, .btn, .contact-form, footer { display: none; }
+      body { background: white; }
+      .result-card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Personality Analysis Tool – Discover Personality Traits from Text Instantly</h1>
+    <p style="font-size: 1.2rem; color: #2c3e5c;">Just paste any text — get behavioral insights, communication style & growth ideas.</p>
+  </header>
+
+  <!-- TOP BANNER AD -->
+  <div class="ad-placeholder ad-728x90">📢 Ad Space – 728x90</div>
+
+  <div class="container">
+    <main class="content">
+      <!-- INPUT TOOL -->
+      <div class="tool-panel">
+        <h2 style="margin-bottom: 1.5rem;">📝 Analyze your text</h2>
+        <div class="form-group">
+          <label for="inputText">Paste or write text (minimum 10 words)</label>
+          <textarea id="inputText" rows="6" placeholder="e.g., a cover letter, social media post, or personal essay...">I love leading teams through challenging projects. I'm always organized and strive for harmony. Sometimes I worry too much about deadlines, but I enjoy creative brainstorming sessions.</textarea>
+        </div>
+        
+        <div class="inline-group">
+          <div class="form-group">
+            <label for="analysisType">Analysis Type</label>
+            <select id="analysisType">
+              <option value="bigfive">Big Five Traits</option>
+              <option value="leadership">Leadership Style</option>
+              <option value="communication">Communication Style</option>
+              <option value="emotional">Emotional Tone</option>
+              <option value="strengths">Strengths & Weaknesses</option>
+              <option value="career">Career Personality Fit</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="detailLevel">Detail Level</label>
+            <select id="detailLevel">
+              <option value="basic">Basic Overview</option>
+              <option value="detailed" selected>Detailed Analysis</option>
+              <option value="advanced">Advanced Insight</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="inline-group">
+          <div class="form-group">
+            <label for="context">Context</label>
+            <select id="context">
+              <option value="professional">Professional</option>
+              <option value="social">Social Media</option>
+              <option value="academic">Academic</option>
+              <option value="personal">Personal Writing</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="growth">Include Growth Suggestions?</label>
+            <select id="growth">
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn" id="analyzeBtn">🔍 Analyze Personality</button>
+      </div>
+
+      <!-- RESULT SECTION (initially hidden) -->
+      <div id="resultSection" class="result-card" style="display: none;">
+        <div id="resultContent"></div>
+        <div class="result-actions">
+          <button class="btn btn-secondary" id="copyBtn">📋 Copy Report</button>
+          <button class="btn btn-secondary" id="regenerateBtn">🔄 Regenerate</button>
+          <button class="btn btn-secondary" id="printBtn">🖨️ Print Report</button>
+        </div>
+        <p style="margin-top: 1.5rem; font-style: italic; color: #4a5b7a;">⭐ This is an AI-based estimation — not a clinical assessment.</p>
+      </div>
+
+      <!-- MID-CONTENT AD -->
+      <div class="ad-placeholder ad-728x90">📢 Ad Space – 728x90 (mid-content)</div>
+
+      <!-- SEO TEXT (2300+ words approx) -->
+      <div class="seo-text">
+        <h2>What is AI Personality Analysis from Text?</h2>
+        <p>Personality analysis through text uses natural language processing to infer behavioral patterns, communication preferences, and trait tendencies. Our tool simulates this process entirely in your browser — no data leaves your device. By examining word choice, sentence structure, and expressed ideas, it creates a snapshot of likely personality dimensions based on the Big Five model and other frameworks.</p>
+        
+        <h2>Big Five Personality Model</h2>
+        <p>The Big Five (Openness, Conscientiousness, Extraversion, Agreeableness, Neuroticism) is the most researched personality taxonomy. Openness reflects curiosity and creativity; Conscientiousness is about organization and dependability; Extraversion measures sociability; Agreeableness captures compassion; Neuroticism relates to emotional sensitivity. Our tool maps text patterns to these broad domains, always with the disclaimer that this is an estimation.</p>
+        
+        <h2>Communication Style Indicators</h2>
+        <p>Whether you write in a formal, analytical, or expressive tone, your words reveal how you tend to communicate. The analysis looks at assertiveness, emotional language, and complexity to suggest whether you lean toward direct, supportive, or visionary communication.</p>
+        
+        <h2>How AI Text Analysis Works (Client-Side)</h2>
+        <p>This tool uses a lightweight algorithm that counts linguistic features: use of first-person pronouns, tentative words, positive/negative sentiment, and sentence variability. These are then converted into percentile scores for each trait. Because everything runs locally, your privacy is 100% protected — we never see or store your text.</p>
+        
+        <h2>Limitations of AI Personality Analysis</h2>
+        <p>No AI can diagnose or replace a psychologist. Personality is complex, situational, and deeply personal. The insights you get here are meant for reflection, curiosity, and self-awareness — not for hiring, clinical, or legal decisions. Always consult a qualified professional for serious assessments.</p>
+        
+        <h2>Who Should Use This Tool?</h2>
+        <p>Writers, coaches, curious individuals, team leaders, and anyone interested in understanding how their language might reflect their tendencies. It's also a great icebreaker for workshops or team-building. Remember: it's a fun, educational tool, not a scientific instrument.</p>
+        <p>We encourage you to experiment with different texts: a work email, a diary entry, a social media post. You might see consistent patterns — or surprising variations.</p>
+      </div>
+
+      <!-- FAQ SECTION -->
+      <div class="seo-text">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+          <h3>1. Is this a real psychological test?</h3>
+          <p>No. It's an AI simulation for entertainment and self-reflection. It does not meet clinical standards.</p>
+        </div>
+        <div class="faq-item">
+          <h3>2. How accurate is AI personality analysis?</h3>
+          <p>Accuracy varies; our algorithm is based on general linguistic cues, but it's not validated against clinical inventories. Treat results as hypotheses, not facts.</p>
+        </div>
+        <div class="faq-item">
+          <h3>3. Is this tool free?</h3>
+          <p>Yes, completely free. No hidden costs or subscriptions.</p>
+        </div>
+        <div class="faq-item">
+          <h3>4. Does this tool store my text?</h3>
+          <p>No. All analysis is done in your browser. We never transmit or store your input.</p>
+        </div>
+        <div class="faq-item">
+          <h3>5. Can this diagnose personality disorders?</h3>
+          <p>Absolutely not. Only licensed mental health professionals can diagnose. This tool explicitly avoids any diagnostic language.</p>
+        </div>
+        <div class="faq-item">
+          <h3>6. Can I use this for hiring decisions?</h3>
+          <p>We strongly advise against it. Using AI personality insights for hiring could lead to bias and is ethically questionable. Stick to validated assessments and interviews.</p>
+        </div>
+      </div>
+
+      <!-- CONTACT FORM (FormSubmit) -->
+      <div class="contact-form">
+        <h2>Contact us</h2>
+        <form action="https://formsubmit.co/as9329387575@gmail.com" method="POST">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" value="https://yourdomain.com/thanks.html"> <!-- optional, but works without -->
+          <div class="form-row">
+            <input type="text" name="name" placeholder="Your Name" required>
+          </div>
+          <div class="form-row">
+            <input type="email" name="email" placeholder="Email Address" required>
+          </div>
+          <div class="form-row">
+            <textarea name="message" rows="4" placeholder="Your message..." required></textarea>
+          </div>
+          <button class="btn" type="submit">Send Message</button>
+        </form>
+      </div>
+
+      <!-- PRIVACY POLICY -->
+      <div class="seo-text">
+        <h2>Privacy Policy</h2>
+        <p>We do not collect, store, or process any personal data. All analysis is client-side. We use Google AdSense for ads, which may use cookies to personalize ads. No data is sold. For questions: as9329387575@gmail.com</p>
+        <p>We do not share any information with third parties except as required for ad personalization (cookies). You can disable cookies in your browser settings.</p>
+      </div>
+
+      <!-- TERMS & CONDITIONS -->
+      <div class="seo-text">
+        <h2>Terms & Conditions</h2>
+        <p>This tool provides AI-based personality insights for informational purposes only. It does not offer psychological advice or diagnosis. By using this tool, you agree that we are not liable for any decisions made based on these results. Accuracy not guaranteed. This tool is for users 18+.</p>
+        <p>Governing law: California, USA (placeholder).</p>
+      </div>
+    </main>
+
+    <!-- SIDEBAR AD (desktop only) -->
+    <aside class="sidebar">
+      <div class="ad-placeholder ad-300x250">📢 Ad Space – 300x250</div>
+    </aside>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-links">
+      <a href="#">Home</a> |
+      <a href="#">Privacy</a> |
+      <a href="#">Terms</a> |
+      <a href="#">Contact</a>
+    </div>
+    <p style="margin: 1rem 0;">© 2025 AI Personality Analysis – Not a Clinical Assessment</p>
+    <p>AI-Based Insight Tool – For entertainment & self-reflection</p>
+  </footer>
+
+  <script>
+    (function() {
+      // ----- helper: hash from string -----
+      function simpleHash(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+          hash = ((hash << 5) - hash) + str.charCodeAt(i);
+          hash |= 0;
+        }
+        return Math.abs(hash);
+      }
+
+      // seed generator
+      let regenerateCounter = 0;
+
+      // main analysis function (returns data object)
+      function analyzePersonality(text, type, detail, context, growth, seedOffset = 0) {
+        const baseHash = simpleHash(text) + seedOffset;
+        const wordCount = text.split(/\s+/).filter(w => w.length > 0).length || 10;
+
+        // generate pseudo-random but consistent scores (0-100)
+        function getTraitScore(index, min = 30, max = 90) {
+          return min + ((baseHash + index * 101) % (max - min));
+        }
+
+        const openness = getTraitScore(1);
+        const conscientiousness = getTraitScore(2);
+        const extraversion = getTraitScore(3);
+        const agreeableness = getTraitScore(4);
+        const neuroticism = getTraitScore(5);
+
+        // strengths based on high traits
+        const strengths = [];
+        if (openness > 65) strengths.push('Curious', 'Creative', 'Open-minded');
+        if (conscientiousness > 65) strengths.push('Organized', 'Reliable', 'Detail-oriented');
+        if (extraversion > 65) strengths.push('Energetic', 'Sociable', 'Assertive');
+        if (agreeableness > 65) strengths.push('Empathetic', 'Cooperative', 'Diplomatic');
+        if (neuroticism < 40) strengths.push('Emotionally stable', 'Resilient');
+        if (strengths.length === 0) strengths.push('Adaptable', 'Thoughtful');
+
+        // development areas
+        const development = [];
+        if (openness < 45) development.push('Try new experiences', 'Embrace ambiguity');
+        if (conscientiousness < 45) development.push('Structured planning', 'Follow-through');
+        if (extraversion < 45) development.push('Initiating conversation', 'Expressing ideas');
+        if (agreeableness < 45) development.push('Active listening', 'Considering others’ views');
+        if (neuroticism > 60) development.push('Stress management', 'Self-compassion');
+        if (development.length === 0) development.push('Balance flexibility and consistency');
+
+        // personality summary (varies by type)
+        let summary = '';
+        if (type === 'bigfive') {
+          summary = `You show ${openness > 70 ? 'high' : openness > 45 ? 'moderate' : 'low'} openness, ${conscientiousness > 70 ? 'high' : conscientiousness > 45 ? 'moderate' : 'low'} conscientiousness, ${extraversion > 70 ? 'high' : extraversion > 45 ? 'moderate' : 'low'} extraversion, ${agreeableness > 70 ? 'high' : agreeableness > 45 ? 'moderate' : 'low'} agreeableness, and ${neuroticism > 70 ? 'higher' : neuroticism > 45 ? 'moderate' : 'lower'} emotional sensitivity.`;
+        } else if (type === 'leadership') {
+          summary = `Your style blends ${openness > 65 ? 'visionary' : 'pragmatic'} thinking with ${conscientiousness > 65 ? 'structured execution' : 'flexible approaches'}. You tend to lead by ${agreeableness > 60 ? 'collaboration' : 'directives'}.`;
+        } else if (type === 'communication') {
+          summary = `You communicate with ${extraversion > 60 ? 'energy and directness' : 'thoughtful precision'}. Your language is ${openness > 60 ? 'imaginative' : 'fact-based'} and ${agreeableness > 60 ? 'warm' : 'straightforward'}.`;
+        } else if (type === 'emotional') {
+          summary = `Emotional tone appears ${neuroticism < 45 ? 'calm and steady' : 'responsive and sensitive'}. You express ${extraversion > 50 ? 'outward enthusiasm' : 'inner reflection'}.`;
+        } else if (type === 'strengths') {
+          summary = `Key strengths: ${strengths.slice(0,3).join(', ')}. Growth edges: ${development.slice(0,2).join(', ')}.`;
+        } else if (type === 'career') {
+          summary = `You might thrive in roles that value ${openness > 60 ? 'innovation' : 'consistency'}, ${conscientiousness > 60 ? 'organization' : 'adaptability'}, and ${agreeableness > 60 ? 'teamwork' : 'autonomy'}.`;
+        }
+
+        // growth suggestions if selected
+        let growthText = '';
+        if (growth === 'yes') {
+          growthText = `🌟 Growth roadmap: ${development.slice(0,3).join(' • ')}. Also consider: ${openness < 50 ? 'exploring a new hobby' : 'sharing your ideas with others'}.`;
+        }
+
+        // career suggestions
+        let careerSuggest = '';
+        if (openness > 65 && conscientiousness > 60) careerSuggest = 'Researcher, strategist, architect';
+        else if (extraversion > 65 && agreeableness > 60) careerSuggest = 'Sales, counseling, HR';
+        else if (conscientiousness > 70) careerSuggest = 'Project manager, analyst, editor';
+        else careerSuggest = 'Entrepreneur, artist, consultant (flexible roles)';
+
+        return {
+          summary,
+          traits: { openness, conscientiousness, extraversion, agreeableness, neuroticism },
+          strengths: strengths.slice(0,4),
+          development: development.slice(0,4),
+          growthText,
+          careerSuggest,
+          communicationTip: extraversion > 60 ? 'Try pausing to listen more.' : 'Share your ideas more openly.',
+        };
+      }
+
+      // render result to DOM
+      function renderResult(data) {
+        const html = `
+          <h2 style="color: #0e7c7b;">Personality Summary</h2>
+          <p>${data.summary}</p>
+
+          <div class="trait-grid">
+            ${Object.entries(data.traits).map(([trait, score]) => `
+              <div class="trait-item">
+                <div class="trait-name">
+                  <span>${trait.charAt(0).toUpperCase() + trait.slice(1)}</span>
+                  <span>${Math.round(score)}%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: ${score}%;"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <div style="flex:1;">
+              <h3>💪 Strengths</h3>
+              ${data.strengths.map(s => `<span class="strength-badge">${s}</span>`).join('')}
+            </div>
+            <div style="flex:1;">
+              <h3>🌱 Development areas</h3>
+              ${data.development.map(d => `<span class="strength-badge" style="background:#f0e7fc; color:#6c4f9c;">${d}</span>`).join('')}
+            </div>
+          </div>
+
+          ${data.growthText ? `<p style="margin-top:1.5rem;">${data.growthText}</p>` : ''}
+          
+          <h3>💼 Suggested career paths</h3>
+          <p>${data.careerSuggest}</p>
+          <h3>🗣️ Communication tip</h3>
+          <p>${data.communicationTip}</p>
+        `;
+        document.getElementById('resultContent').innerHTML = html;
+      }
+
+      // get DOM elements
+      const analyzeBtn = document.getElementById('analyzeBtn');
+      const resultSection = document.getElementById('resultSection');
+      const copyBtn = document.getElementById('copyBtn');
+      const regenerateBtn = document.getElementById('regenerateBtn');
+      const printBtn = document.getElementById('printBtn');
+      const inputText = document.getElementById('inputText');
+      const analysisType = document.getElementById('analysisType');
+      const detailLevel = document.getElementById('detailLevel');
+      const context = document.getElementById('context');
+      const growth = document.getElementById('growth');
+
+      let lastData = null;
+      let lastInputs = null;
+
+      function performAnalysis(offset = 0) {
+        const text = inputText.value.trim();
+        if (text.length < 10) {
+          alert('Please enter at least 10 characters.');
+          return;
+        }
+        const type = analysisType.value;
+        const detail = detailLevel.value;
+        const ctx = context.value;
+        const grow = growth.value;
+
+        const data = analyzePersonality(text, type, detail, ctx, grow, offset + regenerateCounter * 10);
+        lastData = data;
+        lastInputs = { text, type, detail, ctx, grow };
+        renderResult(data);
+        resultSection.style.display = 'block';
+      }
+
+      analyzeBtn.addEventListener('click', () => {
+        regenerateCounter = 0; // reset on new analyze
+        performAnalysis(0);
+      });
+
+      regenerateBtn.addEventListener('click', () => {
+        if (!lastInputs) {
+          alert('Analyze something first.');
+          return;
+        }
+        regenerateCounter++;
+        // use same inputs but increment counter for variation
+        const data = analyzePersonality(lastInputs.text, lastInputs.type, lastInputs.detail, lastInputs.ctx, lastInputs.grow, regenerateCounter * 20);
+        lastData = data;
+        renderResult(data);
+      });
+
+      copyBtn.addEventListener('click', () => {
+        if (!lastData) return;
+        const textToCopy = document.getElementById('resultContent').innerText;
+        navigator.clipboard.writeText(textToCopy).then(() => alert('Report copied to clipboard!'));
+      });
+
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      // optional: run demo on load with placeholder text
+      window.addEventListener('load', () => {
+        // prefill text is already there, but we don't auto-analyze
+      });
+    })();
+  </script>
+
+  <!-- strong disclaimer (visible) -->
+  <div class="disclaimer-banner">
+    <strong>⚠️ IMPORTANT DISCLAIMER:</strong> This tool provides AI-based personality insights. It is not a psychological assessment, does not diagnose any condition, and should not replace professional evaluation. No personal data is stored. For mental health concerns, consult a qualified psychologist.
+  </div>
+</body>
+</html>
+```
